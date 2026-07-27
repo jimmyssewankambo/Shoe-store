@@ -62,16 +62,16 @@ Software Engineering Student | Ontario Tech University
 
 ### Cart
 
-![Cart](frontend/src/assets/screenshots/Cart.png)
+![Cart](frontend/src/assets/screenshots/art.png)
 
 ### MenuDrawer
 
-![MenuDrawer](frontend/src/assets/screenshots/Menudrawer.png)
+![MenuDrawer](frontend/src/assets/screenshots/menudrawer.png)
 
 ### Favorites
 
-![Favorites](frontend/src/assets/screenshots/Favorites.png)
+![Favorites](frontend/src/assets/screenshots/favorites.png)
 
 ### Transportation
 
-![Transportation](frontend/src/assets/screenshots/Transportation.png)
+![Transportation](frontend/src/assets/screenshots/transportation.png)
