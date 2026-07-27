@@ -42,21 +42,14 @@
     opacity: 0.9;
 }
 
-.hero-button{
-    padding: 14px 32px;
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.4);
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-    color: white;
-    font-size: 1.1rem;
-    text-decoration: none;
-    transition: 0.3s ease;
-}
-
-.hero-button:hover {
-    background: rgba(255,255,255,0.35);
-    transform: scale(1.05);
+.hero-button.luxury-btn{
+    --luxury-btn-bg: rgba(255,255,255,0.1);
+    --luxury-btn-bg-hover: rgba(255,255,255,0.18);
+    --luxury-btn-border: rgba(255,255,255,0.22);
+    --luxury-btn-border-hover: rgba(255,255,255,0.34);
+    min-width: 180px;
+    font-size: 0.96rem;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.24);
 }
 .hero-video {
   position: relative;

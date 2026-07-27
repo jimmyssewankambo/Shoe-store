@@ -1,0 +1,219 @@
+.favorites-page {
+  min-height: 100vh;
+  padding: calc(90px + 28px) clamp(20px, 5vw, 64px) 72px;
+  background:
+    radial-gradient(circle at top right, rgba(205, 151, 71, 0.18), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(255, 255, 255, 0.08), transparent 30%),
+    linear-gradient(145deg, #050505 0%, #17110b 48%, #090806 100%);
+  color: #ffffff;
+}
+
+.favorites-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.favorites-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.favorites-label {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  letter-spacing: 0.22rem;
+  text-transform: uppercase;
+  color: rgba(255, 235, 214, 0.64);
+}
+
+.favorites-header h1,
+.favorites-empty h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.3rem);
+  line-height: 0.95;
+}
+
+.favorites-copy,
+.favorites-empty p:not(.favorites-label),
+.favorites-description {
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.7;
+}
+
+.favorites-copy {
+  margin-top: 14px;
+  max-width: 42ch;
+}
+
+.favorites-clear {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 235, 214, 0.74);
+  font-weight: 600;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.favorites-clear:hover {
+  color: #ffffff;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.favorites-card,
+.favorites-empty {
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.favorites-card {
+  --catalog-card-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.favorites-empty {
+  border-radius: 30px;
+}
+
+.favorites-card-media {
+  border-radius: var(--catalog-card-radius) var(--catalog-card-radius) 0 0;
+}
+
+.favorites-heart {
+  z-index: 3;
+}
+
+.favorites-card-link {
+  display: block;
+  color: inherit;
+}
+
+.favorites-card-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.68);
+  outline-offset: 4px;
+}
+
+.favorites-card-copy-link {
+  flex: 1;
+}
+
+.favorites-content {
+  padding: 20px 20px 0;
+}
+
+.favorites-category {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  letter-spacing: 0.16rem;
+  text-transform: uppercase;
+  color: rgba(255, 235, 214, 0.64);
+}
+
+.favorites-content h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.favorites-description {
+  margin: 0;
+}
+
+.favorites-pricing {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.favorites-price {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.favorites-old-price {
+  color: rgba(255, 255, 255, 0.46);
+  text-decoration: line-through;
+}
+
+.favorites-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+}
+
+.favorites-view-btn.luxury-btn,
+.favorites-add-btn.luxury-btn,
+.favorites-empty-link.luxury-btn {
+  justify-content: center;
+}
+
+.favorites-add-btn.luxury-btn {
+  --luxury-btn-bg: rgba(205, 151, 71, 0.14);
+  --luxury-btn-bg-hover: rgba(205, 151, 71, 0.2);
+  --luxury-btn-border: rgba(255, 235, 214, 0.18);
+  --luxury-btn-border-hover: rgba(255, 235, 214, 0.28);
+}
+
+.favorites-empty {
+  padding: clamp(28px, 6vw, 54px);
+}
+
+.favorites-empty p:not(.favorites-label) {
+  max-width: 42ch;
+  margin-top: 14px;
+}
+
+@media (max-width: 1100px) {
+  .favorites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .favorites-page {
+    padding-top: calc(78px + 22px);
+  }
+
+  .favorites-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .favorites-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .favorites-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .favorites-page {
+    padding-inline: 16px;
+    padding-bottom: 52px;
+  }
+
+  .favorites-card,
+  .favorites-empty {
+    border-radius: 24px;
+  }
+}

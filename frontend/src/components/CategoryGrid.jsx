@@ -49,9 +49,9 @@ function CategoryGrid() {
       },
       {
         root: null,
-        threshold: 0.55,
+        threshold: 0.35,
         rootMargin: "-25% 0px -25% 0px",
-      }
+      },
     );
 
     cards.forEach((card) => observer.observe(card));

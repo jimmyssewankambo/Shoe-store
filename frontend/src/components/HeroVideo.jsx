@@ -18,7 +18,7 @@ function HeroVideo() {
         <h1>Treasures Shoe World</h1>
         <p>Step Into Style</p>
 
-        <Link to="/products" className="hero-button">
+        <Link to="/products" className="hero-button luxury-btn">
           Shop Now
         </Link>
       </div>
