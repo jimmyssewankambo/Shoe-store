@@ -1,32 +1,77 @@
-# Shoe Store Project
+# Shoe World 👟
 
-A modern, fully responsive e-commerce web application built using React.
+A modern and responsive e-commerce web application built with React. This project focuses on creating a smooth shopping experience with a clean interface, product browsing, favorites, a shopping cart, and a simple checkout process.
 
 ## 🚀 Features
-- Full product catalog across categories (Men, Women, etc.)
-- Dynamic product filtering
-- Clean and modern UI design
-- Responsive layout for mobile and desktop
+
+- Browse products by category (Men, Women, Kids, and Sale)
+- Product details page with images, sizes, and descriptions
+- Shopping cart with quantity updates
+- Favorites (wishlist) page
+- Checkout and transportation selection
+- Order confirmation page
+- Dynamic product filtering and search
+- Responsive design for desktop and mobile
+- Smooth hover effects and scroll animations
+- Modern glassmorphism-inspired user interface
 
 ## 🛠 Tech Stack
-- React (JSX)
-- CSS (Custom styling)
-- JavaScript
+
+- React
+- React Router
+- JavaScript (ES6+)
+- CSS3
+- Context API
+- Local Storage
 
 ## 📂 Project Structure
-- /frontend → main app code
-- Components for reusable UI
+
+```text
+/frontend
+├── src
+│   ├── components
+│   ├── context
+│   ├── data
+│   ├── pages
+│   └── assets
+```
 
 ## 👨‍💻 Author
-Jimmy Ssewankambo
 
-## Screenshots
+**Jimmy Ssewankambo**
+
+Software Engineering Student | Ontario Tech University
+
+## 📸 Screenshots
 
 ### Homepage
-![Homepage](docs/screenshots/homepage.png)
+
+![Homepage](frontend/src/assets//screenshots/homepage.png)
 
 ### Hero Video Homepage
+
 ![Hero Video Homepage](docs/screenshots/hero-video-homepage.png)
 
+### Categories
+
+![Categories](frontend/src/assets/screenshots/categories.png)
+
 ### Products Page
-![Products Page](docs/screenshots/products.png)
+
+![Products Page](frontend/src/assets/screenshots/products.png)
+
+### Cart
+
+![Cart](frontend/src/assets/screenshots/Cart.png)
+
+### MenuDrawer
+
+![MenuDrawer](frontend/src/assets/screenshots/Menudrawer.png)
+
+### Favorites
+
+![Favorites](frontend/src/assets/screenshots/Favorites.png)
+
+### Transportation
+
+![Transportation](frontend/src/assets/screenshots/Transportation.png)
