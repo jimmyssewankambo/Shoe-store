@@ -1,16 +1,37 @@
-# React + Vite
+# Treasures Shoe World frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Run locally
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Order confirmation email setup (EmailJS)
 
-## React Compiler
+1. Create an EmailJS account and connect an email service.
+2. Create an order-confirmation template. Set its **To Email** field to `{{to_email}}`.
+3. Use the variables below in the subject/body as needed.
+4. Copy `.env.example` to `.env` and replace all three example values with the IDs from the EmailJS dashboard.
+5. Restart the Vite development server after changing `.env`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Available template variables:
 
-## Expanding the ESLint configuration
+- `{{to_email}}`, `{{to_name}}`
+- `{{order_number}}`, `{{order_date}}`
+- `{{items}}`
+- `{{subtotal}}`, `{{delivery_fee}}`, `{{total}}`
+- `{{payment_method}}`, `{{payment_status}}`, `{{order_status}}`
+- `{{delivery_method}}`, `{{delivery_detail}}`
+- `{{customer_phone}}`, `{{customer_address}}`
+- `{{tracking_url}}`
+- `{{business_name}}`, `{{business_phone}}`, `{{business_whatsapp}}`
+- `{{business_location}}`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Suggested subject:
+
+```text
+Your Treasures Shoe World order {{order_number}}
+```
+
+The browser stores Version 1 orders in local storage. This makes confirmation and tracking work on the device where the order was placed. A backend/database should replace this storage for cross-device tracking and staff-managed status updates in Version 2.

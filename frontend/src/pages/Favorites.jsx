@@ -1,7 +1,7 @@
 import { FaHeart } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useFavorites } from "../context/FavoritesContext.jsx";
+import { useCart } from "../context/useCart.js";
+import { useFavorites } from "../context/useFavorites.js";
 import {
   categoryLabelMap,
   formatPrice,

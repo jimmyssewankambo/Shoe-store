@@ -13,11 +13,30 @@ export default function MenuDrawer({ open, setOpen }) {
 
   return (
     <>
-      <div className={`overlay ${open ? "show" : ""}`} onClick={() => setOpen(false)} />
+      <button
+        type="button"
+        className={`overlay ${open ? "show" : ""}`}
+        onClick={() => setOpen(false)}
+        aria-label="Close menu"
+        tabIndex={open ? 0 : -1}
+      />
 
-      <div className={`drawer ${open ? "open" : ""}`}>
+      <div
+        className={`drawer ${open ? "open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        aria-hidden={!open}
+      >
         <div className="drawer-header">
-          <FiX className="close-icon" onClick={() => setOpen(false)} />
+          <button
+            type="button"
+            className="close-button"
+            onClick={() => setOpen(false)}
+            aria-label="Close menu"
+          >
+            <FiX className="close-icon" />
+          </button>
         </div>
 
         <div className="drawer-section">
@@ -36,14 +55,38 @@ export default function MenuDrawer({ open, setOpen }) {
 
         <div className="drawer-section">
           <h3 className="section-title">Information</h3>
-          <p className="drawer-item">About Us</p>
-          <p className="drawer-item">Store Locator</p>
-          <p className="drawer-item">Contact Us</p>
-        </div>
+          <Link
+            to="/about"
+            className="drawer-item"
+            onClick={() => setOpen(false)}
+          >
+            About Us
 
-        <div className="drawer-section">
-          <h3 className="section-title">Account</h3>
-          <p className="drawer-item">Login / Register</p>
+
+          </Link>
+         <Link
+  to="/store-locator"
+  className="drawer-item"
+  onClick={() => setOpen(false)}
+>
+  Store Locator
+</Link>
+
+
+<Link
+  to="/contact"
+  className="drawer-item"
+  onClick={() => setOpen(false)}
+>
+  Contact Us
+</Link>
+          <Link
+            to="/track-order"
+            className="drawer-item"
+            onClick={() => setOpen(false)}
+          >
+            Track Order
+          </Link>
         </div>
       </div>
     </>

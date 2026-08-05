@@ -10,39 +10,15 @@ import {
   getRelatedProducts,
   shoppingBenefits,
 } from "../data/products.js";
-import { useCart } from "../context/CartContext.jsx";
-import { useFavorites } from "../context/FavoritesContext.jsx";
+import { useCart } from "../context/useCart.js";
+import { useFavorites } from "../context/useFavorites.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import "./ProductDetails.css";
 
 function ProductDetails() {
   const { id } = useParams();
-  const { addToCart } = useCart();
-  const { isFavorite, toggleFavorite } = useFavorites();
   const productId = Number.parseInt(id ?? "", 10);
   const product = getProductById(productId);
-  const [selectedImage, setSelectedImage] = useState("");
-  const [selectedQuantity, setSelectedQuantity] = useState(1);
-  const [selectedSize, setSelectedSize] = useState(null);
-
-  useEffect(() => {
-    if (!product) {
-      return;
-    }
-
-    setSelectedImage(product.gallery?.[0] ?? product.image);
-    setSelectedQuantity(1);
-    setSelectedSize(product.sizes?.[0] ?? null);
-
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
-  }, [product, productId]);
-
-  const handleImageError = (event) => {
-    event.currentTarget.onerror = null;
-    event.currentTarget.src = chillImage;
-  };
 
   if (!product) {
     return (
@@ -63,6 +39,31 @@ function ProductDetails() {
       </section>
     );
   }
+
+  return <ProductDetailsView key={product.id} product={product} />;
+}
+
+function ProductDetailsView({ product }) {
+  const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const [selectedImage, setSelectedImage] = useState(
+    () => product.gallery?.[0] ?? product.image
+  );
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [selectedSize, setSelectedSize] = useState(
+    () => product.sizes?.[0] ?? null
+  );
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, []);
+
+  const handleImageError = (event) => {
+    event.currentTarget.onerror = null;
+    event.currentTarget.src = chillImage;
+  };
 
   const favoriteActive = isFavorite(product.id);
   const relatedProducts = getRelatedProducts(product, 4);

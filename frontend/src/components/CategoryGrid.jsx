@@ -22,7 +22,7 @@ function CategoryGrid() {
       title: "Kids",
       subtitle: "Playground Styles",
       image:
-        "https://www.chaussurespop.com/cdn/shop/files/skechers_mega-craft_4k_orange_891516-308_04_1080x.jpg?v=1770127575",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPCe0eecvlSSiixm0RFhPgyATp5sypYfaiaR64GNJrsA&s=10",
       link: "/products?category=kids",
     },
     {

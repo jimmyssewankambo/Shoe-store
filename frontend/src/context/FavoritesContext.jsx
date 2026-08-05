@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FavoritesContext } from "./FavoritesContextObject.js";
 
-const FavoritesContext = createContext(null);
 const STORAGE_KEY = "treasures-favorites";
 
 const normalizeFavorites = (items) => {
@@ -76,14 +76,4 @@ export function FavoritesProvider({ children }) {
       {children}
     </FavoritesContext.Provider>
   );
-}
-
-export function useFavorites() {
-  const context = useContext(FavoritesContext);
-
-  if (!context) {
-    throw new Error("useFavorites must be used within a FavoritesProvider.");
-  }
-
-  return context;
 }

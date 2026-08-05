@@ -7,6 +7,10 @@
   pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 1999;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
 }
 
 .overlay.show {
@@ -43,9 +47,23 @@
 
 .close-icon {
   font-size: 26px;
-  cursor: pointer;
   color: #111;
 }
+
+.close-button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.close-button:hover { background: #f4f1ec; }
+.close-button:focus-visible { outline: 2px solid #8f6641; outline-offset: 2px; }
 
 .drawer-section {
   margin-top: 20px;

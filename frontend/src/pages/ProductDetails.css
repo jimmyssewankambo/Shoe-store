@@ -1,6 +1,6 @@
 .product-details-page {
   min-height: 100vh;
-  padding: calc(90px + 28px) clamp(20px, 5vw, 64px) 72px;
+  padding: var(--page-top-space) var(--page-gutter) var(--page-bottom-space);
   background:
     radial-gradient(circle at top left, rgba(205, 151, 71, 0.18), transparent 24%),
     linear-gradient(180deg, #f8f2ea 0%, #fefdfb 44%, #f2ece4 100%);
@@ -8,7 +8,7 @@
 }
 
 .product-details-shell {
-  max-width: 1180px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
 }
 

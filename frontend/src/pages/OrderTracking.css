@@ -1,0 +1,39 @@
+.tracking-page { min-height: 100vh; padding: 150px var(--page-gutter) 100px; background: #eee8df; color: #201a16; }
+.tracking-header { width: min(1080px, 100%); margin: 0 auto 58px; }
+.tracking-kicker { margin: 0 0 16px; color: #91632e; font-size: .68rem; font-weight: 700; letter-spacing: .22rem; text-transform: uppercase; }
+.tracking-header h1 { margin: 0; font-family: "Bodoni MT", Didot, Georgia, serif; font-size: clamp(3.8rem, 8vw, 7rem); font-weight: 400; line-height: .95; letter-spacing: -.05em; }
+.tracking-header > p:last-child { max-width: 590px; margin: 25px 0 0; color: #6e655d; line-height: 1.7; }
+.tracking-shell { width: min(1080px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr); background: #fffdf9; box-shadow: 0 30px 90px rgba(47,34,25,.1); }
+.tracking-form { padding: clamp(30px, 5vw, 55px); display: flex; flex-direction: column; gap: 24px; border-right: 1px solid rgba(32,26,22,.12); }
+.tracking-form label span { display: block; margin-bottom: 9px; font-size: .68rem; font-weight: 700; letter-spacing: .1rem; text-transform: uppercase; }
+.tracking-form input { width: 100%; padding: 13px 0; border: 0; border-bottom: 1px solid rgba(32,26,22,.22); border-radius: 0; outline: 0; background: transparent; color: inherit; }
+.tracking-form input:focus { border-color: #603449; }
+.tracking-form button { min-height: 51px; border: 0; background: #603449; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .1rem; text-transform: uppercase; cursor: pointer; }
+.tracking-error { margin: 0; color: #943b3b; font-size: .84rem; line-height: 1.5; }
+.tracking-result, .tracking-empty { padding: clamp(34px, 6vw, 65px); }
+.tracking-result-head { display: flex; justify-content: space-between; gap: 25px; }
+.tracking-result-head p { margin: 0 0 6px; color: #8a796c; font-size: .75rem; letter-spacing: .08rem; text-transform: uppercase; }
+.tracking-result-head h2, .tracking-empty h2 { margin: 0; font-family: Georgia, serif; font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 400; }
+.tracking-result-head > svg { color: #aa7b3e; font-size: 2rem; }
+.tracking-timeline { margin: 45px 0; list-style: none; }
+.tracking-timeline li { position: relative; min-height: 65px; display: grid; grid-template-columns: 38px 1fr; gap: 15px; color: #9d958e; }
+.tracking-timeline li:not(:last-child)::before { position: absolute; top: 32px; bottom: 0; left: 15px; width: 1px; background: #ddd6ce; content: ""; }
+.tracking-timeline li > span { z-index: 1; width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid #d4ccc4; border-radius: 50%; background: #fffdf9; font-size: .7rem; }
+.tracking-timeline li.is-complete { color: #241c17; }
+.tracking-timeline li.is-complete > span { border-color: #603449; background: #603449; color: #fff; }
+.tracking-timeline li.is-current strong { color: #9a672d; }
+.tracking-timeline li.is-current > span { box-shadow: 0 0 0 6px rgba(96,52,73,.1); }
+.tracking-timeline strong { display: block; padding-top: 6px; font-weight: 600; }
+.tracking-timeline small { display: block; margin-top: 5px; color: #8b8179; }
+.tracking-summary { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(32,26,22,.12); }
+.tracking-summary > div { padding: 20px 12px 20px 0; border-bottom: 1px solid rgba(32,26,22,.12); }
+.tracking-summary span { display: block; margin-bottom: 6px; color: #8a8179; font-size: .65rem; letter-spacing: .1rem; text-transform: uppercase; }
+.tracking-summary strong { font-size: .9rem; }
+.tracking-help { margin: 26px 0 0; color: #726860; font-size: .88rem; line-height: 1.6; }
+.tracking-help a { color: #603449; font-weight: 700; }
+.tracking-empty { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.tracking-empty > svg { margin-bottom: 24px; color: #a7793d; font-size: 2rem; }
+.tracking-empty p { max-width: 480px; color: #746a62; line-height: 1.7; }
+.tracking-empty a { margin-top: 20px; border-bottom: 1px solid #603449; color: #603449; font-size: .75rem; font-weight: 700; letter-spacing: .08rem; text-transform: uppercase; }
+@media (max-width: 780px) { .tracking-page { padding-top: 120px; } .tracking-shell { grid-template-columns: 1fr; } .tracking-form { border-right: 0; border-bottom: 1px solid rgba(32,26,22,.12); } }
+@media (max-width: 480px) { .tracking-summary { grid-template-columns: 1fr; } }

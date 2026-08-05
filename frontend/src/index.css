@@ -5,6 +5,14 @@
 }
 
 :root {
+  --page-max-width: 1180px;
+  --page-gutter: clamp(20px, 5vw, 64px);
+  --page-top-space: calc(90px + clamp(28px, 4vw, 48px));
+  --page-bottom-space: clamp(56px, 7vw, 80px);
+  --page-header-gap: clamp(26px, 4vw, 34px);
+  --layout-gap: clamp(18px, 2.4vw, 28px);
+  --panel-radius: 30px;
+  --panel-padding: clamp(18px, 2.5vw, 24px);
   --luxury-btn-bg: rgba(255, 255, 255, 0.06);
   --luxury-btn-bg-hover: rgba(255, 255, 255, 0.12);
   --luxury-btn-border: rgba(255, 255, 255, 0.14);
@@ -42,6 +50,11 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+::selection {
+  background: rgba(205, 151, 71, 0.34);
+  color: inherit;
 }
 
 a {
@@ -175,6 +188,38 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@media (max-width: 540px) {
+  :root {
+    --page-gutter: 16px;
+    --page-top-space: calc(76px + 24px);
+    --page-bottom-space: 48px;
+    --page-header-gap: 24px;
+    --layout-gap: 16px;
+    --panel-radius: 24px;
+    --panel-padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

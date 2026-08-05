@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   categoryLabelMap,
@@ -14,7 +14,7 @@ import {
   getTownSelection,
   transportBaseLocation,
 } from "../data/transportOptions.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Transportation.css";
 
@@ -34,6 +34,7 @@ function Transportation() {
   const [selectedSmallTown, setSelectedSmallTown] = useState(
     savedSelection?.smallTown ?? ""
   );
+  const routeOptionsRef = useRef(null);
 
   const selectedMethod = getDeliveryMethodById(selectedMethodId);
   const selectedZone = deliveryZones[selectedZoneKey];
@@ -65,6 +66,17 @@ function Transportation() {
 
   const handleMethodChange = (methodId) => {
     setSelectedMethodId(methodId);
+
+    if (methodId === "zone-delivery") {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          routeOptionsRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        });
+      });
+    }
 
     if (methodId !== "zone-delivery") {
       setSelectedZoneKey("");
@@ -178,7 +190,7 @@ function Transportation() {
             </div>
 
             {selectedMethod.id === "zone-delivery" && (
-              <div className="transport-detail-card">
+              <div className="transport-detail-card" ref={routeOptionsRef}>
                 <p className="transport-section-label">Supported zone delivery</p>
                 <div className="transport-select-grid">
                   <div className="transport-field">

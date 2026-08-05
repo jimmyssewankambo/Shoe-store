@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useFavorites } from "../context/FavoritesContext.jsx";
+import { useCart } from "../context/useCart.js";
+import { useFavorites } from "../context/useFavorites.js";
 import {
   FiMenu,
-  FiSearch,
   FiHeart,
   FiShoppingBag,
 } from "react-icons/fi";
@@ -62,11 +61,6 @@ export default function Navigatebar() {
         </div>
 
         <div className="nav-right">
-          <div className="search-bar">
-            <FiSearch className="search-icon" />
-            <input type="text" placeholder="Search" />
-          </div>
-
           <Link
             to="/favorites"
             className="nav-status-link"

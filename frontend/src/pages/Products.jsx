@@ -1,8 +1,9 @@
+import { useEffect, useState } from "react";
 import { FiHeart, FiSearch } from "react-icons/fi";
 import { FaHeart } from "react-icons/fa6";
 import { Link, useSearchParams } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-import { useFavorites } from "../context/FavoritesContext.jsx";
+import { useCart } from "../context/useCart.js";
+import { useFavorites } from "../context/useFavorites.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import {
   categoryLabelMap,
@@ -15,6 +16,8 @@ import {
 import "./Products.css";
 
 function Products() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -22,6 +25,20 @@ function Products() {
   const sortParam = searchParams.get("sort");
   const searchQuery = searchParams.get("q") || "";
   const trimmedSearchQuery = searchQuery.trim();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!Array.isArray(products)) {
+        setError(
+          "The collection is temporarily unavailable. Please try again in a moment."
+        );
+      }
+
+      setIsLoading(false);
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const selectedCategory = categoryOptions.some(
     (option) => option.value === categoryParam
@@ -108,6 +125,43 @@ function Products() {
     event.currentTarget.onerror = null;
     event.currentTarget.src = chillImage;
   };
+
+  if (isLoading) {
+    return (
+      <main className="products-page products-status-page" aria-busy="true">
+        <section className="products-status-section">
+          <p className="products-status-eyebrow">Loading Collection</p>
+          <div className="products-loading-grid" aria-label="Loading products">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div className="product-skeleton" key={index} aria-hidden="true">
+                <div className="product-skeleton-image" />
+                <div className="product-skeleton-line product-skeleton-line-short" />
+                <div className="product-skeleton-line" />
+                <div className="product-skeleton-line product-skeleton-line-price" />
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="products-page products-status-page">
+        <section className="products-status-section">
+          <div className="products-error-state" role="alert">
+            <p className="products-status-eyebrow">Something Went Wrong</p>
+            <h1>We Couldn’t Load the Collection</h1>
+            <p>{error}</p>
+            <button type="button" onClick={() => window.location.reload()}>
+              Try Again
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <section className="products-page">
@@ -249,11 +303,11 @@ function Products() {
           })}
         </div>
       ) : (
-        <div className="products-empty">
-          <p className="products-label">No Matches</p>
-          <h2>No products match your search right now</h2>
+        <div className="products-empty products-empty-state">
+          <p className="products-status-eyebrow">No Matches Found</p>
+          <h2>We Couldn’t Find That Perfect Pair</h2>
           <p>
-            Try a broader term or reset your filters to explore the full collection.
+            Try changing your search, category, or sorting to explore more products.
           </p>
           <button
             type="button"

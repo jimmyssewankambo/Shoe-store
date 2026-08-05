@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { categoryLabelMap, formatPrice, formatSizeLabel } from "../data/products.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Cart.css";
 
@@ -82,6 +82,7 @@ function Cart() {
                     <div className="cart-quantity" aria-label={`Quantity for ${item.name}`}>
                       <button
                         type="button"
+                        aria-label={`Decrease quantity of ${item.name}`}
                         onClick={() =>
                           updateQuantity(item.itemKey, item.quantity - 1)
                         }
@@ -91,6 +92,7 @@ function Cart() {
                       <span>{item.quantity}</span>
                       <button
                         type="button"
+                        aria-label={`Increase quantity of ${item.name}`}
                         onClick={() =>
                           updateQuantity(item.itemKey, item.quantity + 1)
                         }
@@ -102,6 +104,7 @@ function Cart() {
                     <button
                       type="button"
                       className="cart-remove"
+                      aria-label={`Remove ${item.name} from cart`}
                       onClick={() => removeFromCart(item.itemKey)}
                     >
                       Remove

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiCheck, FiHome, FiTruck } from "react-icons/fi";
 import {
   categoryLabelMap,
   formatPrice,
@@ -9,14 +10,64 @@ import {
   formatDeliveryRoute,
   transportBaseLocation,
 } from "../data/transportOptions.js";
-import { useCart } from "../context/CartContext.jsx";
+import { useCart } from "../context/useCart.js";
+import { sendOrderConfirmation } from "../services/orderEmail.js";
+import {
+  generateOrderNumber,
+  saveOrder,
+  updateStoredOrder,
+} from "../services/orderStorage.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Checkout.css";
 
-const paymentMethodLabels = {
-  "mobile-money": "Mobile Money",
-  card: "Bank Card",
-  "cash-on-delivery": "Cash on Delivery",
+const paymentOptions = [
+  {
+    value: "Cash on Delivery",
+    label: "Cash on Delivery",
+    description:
+      "Pay when your order is delivered. Please keep your phone available so the store can confirm your order and delivery details.",
+    icon: FiTruck,
+  },
+  {
+    value: "Pay in Store",
+    label: "Pay in Store",
+    description:
+      "Reserve your items online and complete payment when you collect them from the Treasures Shoe World store. Transportation is waived, and we will contact you when your order is ready.",
+    icon: FiHome,
+  },
+];
+
+const buildScheduledDeliveryMessage = (order) => {
+  const itemLines = order.items
+    .map((item) => {
+      const size = item.selectedSize
+        ? ` | Size ${formatSizeLabel(item.selectedSize)}`
+        : "";
+      return `• ${item.name}${size} | Qty ${item.quantity} | ${formatPrice(
+        item.price * item.quantity
+      )}`;
+    })
+    .join("\n");
+
+  return [
+    "Hello Treasures Shoe World, I have placed an order and would like to schedule delivery.",
+    "",
+    `Order: ${order.orderNumber}`,
+    `Customer: ${order.customer.fullName}`,
+    `Phone: ${order.customer.phone}`,
+    `Email: ${order.customer.email}`,
+    `Address / Landmark: ${order.customer.address}`,
+    "",
+    "Items:",
+    itemLines,
+    "",
+    `Subtotal: ${formatPrice(order.subtotal)}`,
+    "Transportation: To be confirmed",
+    `Current total: ${formatPrice(order.total)}`,
+    `Payment: ${order.paymentMethod} (${order.paymentStatus})`,
+    "",
+    "Please confirm the delivery route, transportation fee, and timing. Thank you.",
+  ].join("\n");
 };
 
 function Checkout() {
@@ -24,11 +75,10 @@ function Checkout() {
   const location = useLocation();
   const { cartItems, cartTotal, clearCart } = useCart();
   const selectedDelivery = location.state?.deliverySelection ?? null;
-  const deliveryFee =
+  const selectedDeliveryFee =
     selectedDelivery && !selectedDelivery.feePending
       ? selectedDelivery.fee ?? 0
       : 0;
-  const finalTotal = cartTotal + deliveryFee;
   const deliveryRoute = formatDeliveryRoute(selectedDelivery);
 
   const [formData, setFormData] = useState({
@@ -38,13 +88,19 @@ function Checkout() {
     phone: "",
     address: "",
     country: "Uganda",
-    paymentMethod: "mobile-money",
-    paymentPhone: "",
-    cardName: "",
-    cardNumber: "",
-    expiry: "",
-    cvv: "",
+    paymentMethod:
+      selectedDelivery?.type === "store-pickup"
+        ? "Pay in Store"
+        : "Cash on Delivery",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const isPayInStore = formData.paymentMethod === "Pay in Store";
+  const isStorePickup = selectedDelivery?.type === "store-pickup";
+  const isScheduledDelivery = selectedDelivery?.type === "custom-delivery";
+  const deliveryFee = isPayInStore ? 0 : selectedDeliveryFee;
+  const finalTotal = cartTotal + deliveryFee;
 
   const handleImageError = (event) => {
     event.currentTarget.onerror = null;
@@ -64,27 +120,98 @@ function Checkout() {
       ...previous,
       paymentMethod,
     }));
+    setPaymentError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!selectedDelivery) {
+    if (!selectedDelivery || isSubmitting) {
       return;
     }
 
-    navigate("/order-confirmation", {
-      state: {
-        order: {
-          customer: formData,
-          items: cartItems,
-          subtotal: cartTotal,
-          delivery: selectedDelivery,
-          total: finalTotal,
-          paymentLabel: paymentMethodLabels[formData.paymentMethod],
-          orderNumber: `SW-${Date.now()}`,
-        },
+    if (!formData.paymentMethod) {
+      setPaymentError("Please choose how you would like to pay.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    const createdAt = new Date().toISOString();
+    const orderDelivery = isPayInStore
+      ? {
+          ...selectedDelivery,
+          fee: 0,
+          feePending: false,
+        }
+      : selectedDelivery;
+    const order = {
+      customer: {
+        fullName: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        address: formData.address.trim(),
+        country: formData.country.trim(),
       },
+      items: cartItems,
+      subtotal: cartTotal,
+      transportFee: deliveryFee,
+      transportationWaived: isPayInStore,
+      delivery: orderDelivery,
+      deliveryDetail: deliveryRoute,
+      finalTotal,
+      total: finalTotal,
+      paymentLabel: formData.paymentMethod,
+      paymentMethod: formData.paymentMethod,
+      paymentStatus: "Payment Pending",
+      orderNumber: generateOrderNumber(),
+      createdAt,
+      status: "Order Received",
+      statusStep: 0,
+      statusHistory: [{ label: "Order Received", date: createdAt }],
+      emailStatus: "sending",
+    };
+
+    if (isScheduledDelivery) {
+      order.whatsappUrl = `https://wa.me/256753743165?text=${encodeURIComponent(
+        buildScheduledDeliveryMessage(order)
+      )}`;
+    }
+
+    try {
+      saveOrder(order);
+    } catch (error) {
+      console.error("Order could not be saved:", error);
+      setSubmitError(
+        "We couldn’t save your order. Please check your browser storage and try again."
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (isScheduledDelivery) {
+      window.open(
+        order.whatsappUrl,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+
+    try {
+      await sendOrderConfirmation(order);
+      order.emailStatus = "sent";
+    } catch (error) {
+      order.emailStatus = "failed";
+      console.error("Order confirmation email failed:", error);
+    }
+
+    updateStoredOrder(order.orderNumber, { emailStatus: order.emailStatus });
+
+    navigate(`/order-confirmation/${order.orderNumber}`, {
+      state: { order },
     });
 
     clearCart();
@@ -160,7 +287,9 @@ function Checkout() {
                 <span>{selectedDelivery.eta}</span>
               </div>
               <strong>
-                {selectedDelivery.feePending
+                {isPayInStore
+                  ? "Waived"
+                  : selectedDelivery.feePending
                   ? "Contact us"
                   : formatPrice(selectedDelivery.fee ?? 0)}
               </strong>
@@ -237,89 +366,79 @@ function Checkout() {
           </div>
 
           <div className="checkout-section">
-            <h2>Payment method</h2>
+            <h2 id="payment-method-heading">Payment Method</h2>
+            <p className="checkout-payment-intro">
+              {isStorePickup
+                ? "Store Pickup uses Pay in Store. Cash on Delivery is unavailable for collection orders."
+                : isScheduledDelivery
+                  ? "Scheduled Delivery uses Cash on Delivery. Placing the order will open WhatsApp with your order details ready to send."
+                  : "Boda Transportation uses Cash on Delivery. Pay in Store is unavailable for delivered orders."}
+            </p>
 
-            <div className="checkout-payment-grid">
-              {Object.entries(paymentMethodLabels).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`checkout-payment-card ${
-                    formData.paymentMethod === value ? "is-active" : ""
-                  }`}
-                  onClick={() => handlePaymentMethodChange(value)}
-                >
-                  {label}
-                </button>
-              ))}
+            <div
+              className="checkout-payment-grid"
+              role="radiogroup"
+              aria-required="true"
+              aria-labelledby="payment-method-heading"
+              aria-describedby={paymentError ? "payment-method-error" : undefined}
+            >
+              {paymentOptions.map((option) => {
+                const Icon = option.icon;
+                const isSelected = formData.paymentMethod === option.value;
+                const isDisabled = isStorePickup
+                  ? option.value !== "Pay in Store"
+                  : option.value !== "Cash on Delivery";
+
+                return (
+                  <label
+                    key={option.value}
+                    className={`checkout-payment-card ${
+                      isSelected ? "is-active" : ""
+                    } ${isDisabled ? "is-disabled" : ""}`}
+                    aria-disabled={isDisabled}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={option.value}
+                      checked={isSelected}
+                      onChange={() => handlePaymentMethodChange(option.value)}
+                      disabled={isDisabled}
+                    />
+                    <span className="checkout-payment-icon" aria-hidden="true">
+                      <Icon />
+                    </span>
+                    <span className="checkout-payment-copy">
+                      <strong>{option.label}</strong>
+                      <small>{option.description}</small>
+                    </span>
+                    <span className="checkout-payment-check" aria-hidden="true">
+                      {isSelected && <FiCheck />}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
 
-            {formData.paymentMethod === "mobile-money" && (
-              <div className="form-grid">
-                <input
-                  type="tel"
-                  name="paymentPhone"
-                  placeholder="Mobile Money number"
-                  value={formData.paymentPhone}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            )}
-
-            {formData.paymentMethod === "card" && (
-              <>
-                <div className="form-grid two-columns">
-                  <input
-                    type="text"
-                    name="cardName"
-                    placeholder="Name on card"
-                    value={formData.cardName}
-                    onChange={handleChange}
-                    required
-                  />
-                  <input
-                    type="text"
-                    name="cardNumber"
-                    placeholder="Card number"
-                    value={formData.cardNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="form-grid two-columns">
-                  <input
-                    type="text"
-                    name="expiry"
-                    placeholder="MM/YY"
-                    value={formData.expiry}
-                    onChange={handleChange}
-                    required
-                  />
-                  <input
-                    type="text"
-                    name="cvv"
-                    placeholder="CVV"
-                    value={formData.cvv}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </>
-            )}
-
-            {formData.paymentMethod === "cash-on-delivery" && (
-              <p className="checkout-payment-note">
-                Pay when your order arrives. Our team may contact you to confirm
-                your transportation arrangement before dispatch.
+            {paymentError && (
+              <p id="payment-method-error" className="checkout-inline-error" role="alert">
+                {paymentError}
               </p>
             )}
           </div>
 
-          <button type="submit" className="place-order-btn">
-            Place order
+          <button
+            type="submit"
+            className="place-order-btn"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Confirming your order…" : "Place order"}
           </button>
+          {submitError && (
+            <p className="checkout-inline-error checkout-submit-error" role="alert">
+              {submitError}
+            </p>
+          )}
         </form>
 
         <aside className="checkout-summary">
@@ -354,7 +473,9 @@ function Checkout() {
             <div className="summary-line">
             <span>Transportation</span>
             <span>
-              {selectedDelivery.feePending
+              {isPayInStore
+                ? "Waived"
+                : selectedDelivery.feePending
                 ? "Contact us"
                 : formatPrice(selectedDelivery.fee ?? 0)}
             </span>
@@ -366,7 +487,9 @@ function Checkout() {
           </div>
 
           <p className="checkout-note">
-            {selectedDelivery.feePending
+            {isPayInStore
+              ? "Transportation is waived because payment and collection will be completed at the Treasures Shoe World store."
+              : selectedDelivery.feePending
               ? `Your final transportation charge will be confirmed after you contact the team to schedule the route from ${transportBaseLocation}.`
               : `No taxes are added at this step. Your total reflects the estimated boda-boda transportation from ${transportBaseLocation}.`}
           </p>
