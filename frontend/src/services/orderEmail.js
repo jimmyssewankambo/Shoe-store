@@ -24,8 +24,7 @@ export async function sendOrderConfirmation(order) {
     })
     .join("\n");
 
-  const trackingUrl = `${window.location.origin}/track-order`;
-
+ const trackingUrl = `${window.location.origin}/track-order?order=${encodeURIComponent(order.orderNumber)}`;
   return emailjs.send(
     serviceId,
     templateId,
@@ -44,7 +43,10 @@ export async function sendOrderConfirmation(order) {
         : order.delivery.feePending
           ? "To be confirmed"
           : formatPrice(order.delivery.fee ?? 0),
-      total: formatPrice(order.total),
+     total:
+  order.delivery.feePending && !order.transportationWaived
+    ? `${formatPrice(order.total)} + delivery`
+    : formatPrice(order.total),
       payment_method: order.paymentMethod,
       payment_status: order.paymentStatus,
       order_status: order.status,

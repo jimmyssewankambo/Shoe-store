@@ -1,5 +1,10 @@
 import { Link, useLocation, useParams } from "react-router-dom";
-import { FiCheckCircle, FiMessageCircle, FiPhone, FiPrinter } from "react-icons/fi";
+import {
+  FiCheckCircle,
+  FiMessageCircle,
+  FiPhone,
+  FiPrinter,
+} from "react-icons/fi";
 import {
   categoryLabelMap,
   formatPrice,
@@ -68,12 +73,18 @@ function OrderConfirmation() {
             <span>Treasures Shoe World</span>
             <small>Order confirmation</small>
           </div>
-          <button type="button" onClick={() => window.print()} className="confirmation-print">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="confirmation-print"
+          >
             <FiPrinter aria-hidden="true" /> Print receipt
           </button>
         </div>
 
-        <div className="confirmation-success-mark"><FiCheckCircle aria-hidden="true" /></div>
+        <div className="confirmation-success-mark">
+          <FiCheckCircle aria-hidden="true" />
+        </div>
         <p className="confirmation-kicker">Order Received</p>
         <h1>Thank you, {order.customer.firstName}!</h1>
         <p className="confirmation-text">
@@ -102,7 +113,10 @@ function OrderConfirmation() {
           </div>
           <div>
             <span>Customer</span>
-            <strong>{order.customer.fullName || `${order.customer.firstName} ${order.customer.lastName}`}</strong>
+            <strong>
+              {order.customer.fullName ||
+                `${order.customer.firstName} ${order.customer.lastName}`}
+            </strong>
           </div>
           <div>
             <span>Phone</span>
@@ -144,7 +158,12 @@ function OrderConfirmation() {
 
         <div className="confirmation-section-heading">
           <span>Order summary</span>
-          <small>{new Date(order.createdAt).toLocaleString("en-UG", { dateStyle: "long", timeStyle: "short" })}</small>
+          <small>
+            {new Date(order.createdAt).toLocaleString("en-UG", {
+              dateStyle: "long",
+              timeStyle: "short",
+            })}
+          </small>
         </div>
 
         <div className="confirmation-items">
@@ -179,22 +198,33 @@ function OrderConfirmation() {
                   : formatPrice(delivery.fee ?? 0)}
             </span>
           </div>
+
           <div className="confirmation-total-final">
-            <span>Total</span>
-            <span>{formatPrice(order.total)}</span>
+            <span>
+              {delivery.feePending && !order.transportationWaived
+                ? "Estimated total"
+                : "Total"}
+            </span>
+            <span>
+              {delivery.feePending && !order.transportationWaived
+                ? `${formatPrice(order.total)} + delivery`
+                : formatPrice(order.total)}
+            </span>
           </div>
         </div>
 
         <p className="confirmation-text confirmation-delivery-note">
           {order.transportationWaived
             ? "Your transportation fee has been waived because you selected Pay in Store. Your items will be reserved for collection at Treasures Shoe World in Lweza, Kajjansi."
-            : delivery.feePending
-            ? `Because your area is outside the listed towns, our team will contact you to schedule transportation from ${transportBaseLocation} and confirm the final route charge.`
-            : `Your order is confirmed with the estimated boda-boda transportation shown above from ${transportBaseLocation}.`}
+            : delivery.type === "store-pickup"
+              ? `Your order will be prepared for collection at our ${transportBaseLocation} store.`
+              : delivery.feePending
+                ? `Because your area is outside the listed towns, our team will contact you to schedule transportation from ${transportBaseLocation} and confirm the final route charge.`
+                : `Your order is confirmed with the estimated boda-boda transportation shown above from ${transportBaseLocation}.`}
         </p>
 
         <div className="confirmation-actions">
-          {order.delivery.type === "custom-delivery" && order.whatsappUrl && (
+          {delivery.type === "custom-delivery" && order.whatsappUrl && (
             <a
               href={order.whatsappUrl}
               target="_blank"
@@ -221,7 +251,9 @@ function OrderConfirmation() {
         <aside className="confirmation-help">
           <div>
             <p>Need help with your order?</p>
-            <span>Have your order number ready and talk directly with our team.</span>
+            <span>
+              Have your order number ready and talk directly with our team.
+            </span>
           </div>
           <a href="https://wa.me/256753743165" target="_blank" rel="noreferrer">
             <FiMessageCircle aria-hidden="true" /> WhatsApp

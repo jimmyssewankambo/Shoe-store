@@ -2,7 +2,11 @@
   min-height: 100vh;
   padding: var(--page-top-space) var(--page-gutter) var(--page-bottom-space);
   background:
-    radial-gradient(circle at top left, rgba(205, 151, 71, 0.16), transparent 32%),
+    radial-gradient(
+      circle at top left,
+      rgba(205, 151, 71, 0.16),
+      transparent 32%
+    ),
     linear-gradient(180deg, #f8f2ea 0%, #fefdfb 44%, #f2ece4 100%);
   color: #1f1610;
 }
@@ -240,6 +244,11 @@
 .cart-empty p:not(.cart-label) {
   max-width: 42ch;
   margin-top: 14px;
+}
+
+.cart-quantity button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 @media (max-width: 980px) {

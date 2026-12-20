@@ -1,3 +1,4 @@
+import { useProducts } from "../context/ProductContext.jsx";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiCheck, FiHome, FiTruck } from "react-icons/fi";
@@ -44,7 +45,7 @@ const buildScheduledDeliveryMessage = (order) => {
         ? ` | Size ${formatSizeLabel(item.selectedSize)}`
         : "";
       return `• ${item.name}${size} | Qty ${item.quantity} | ${formatPrice(
-        item.price * item.quantity
+        item.price * item.quantity,
       )}`;
     })
     .join("\n");
@@ -71,13 +72,14 @@ const buildScheduledDeliveryMessage = (order) => {
 };
 
 function Checkout() {
+  const { loading, error } = useProducts();
   const navigate = useNavigate();
   const location = useLocation();
   const { cartItems, cartTotal, clearCart } = useCart();
   const selectedDelivery = location.state?.deliverySelection ?? null;
   const selectedDeliveryFee =
     selectedDelivery && !selectedDelivery.feePending
-      ? selectedDelivery.fee ?? 0
+      ? (selectedDelivery.fee ?? 0)
       : 0;
   const deliveryRoute = formatDeliveryRoute(selectedDelivery);
 
@@ -126,7 +128,35 @@ function Checkout() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!selectedDelivery || isSubmitting) {
+    if (
+      !selectedDelivery ||
+      isSubmitting ||
+      loading ||
+      error ||
+      !cartItems.length
+    ) {
+      return;
+    }
+
+    const expectedPaymentMethod = isStorePickup
+      ? "Pay in Store"
+      : "Cash on Delivery";
+
+    if (formData.paymentMethod !== expectedPaymentMethod) {
+      setPaymentError(
+        "Please select the correct payment method for your transportation option.",
+      );
+      return;
+    }
+
+    if (
+      !formData.firstName.trim() ||
+      !formData.lastName.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      (!isStorePickup && (!formData.address.trim() || !formData.country.trim()))
+    ) {
+      setSubmitError("Please complete all required customer details.");
       return;
     }
 
@@ -177,7 +207,7 @@ function Checkout() {
 
     if (isScheduledDelivery) {
       order.whatsappUrl = `https://wa.me/256753743165?text=${encodeURIComponent(
-        buildScheduledDeliveryMessage(order)
+        buildScheduledDeliveryMessage(order),
       )}`;
     }
 
@@ -186,18 +216,14 @@ function Checkout() {
     } catch (error) {
       console.error("Order could not be saved:", error);
       setSubmitError(
-        "We couldn’t save your order. Please check your browser storage and try again."
+        "We couldn’t save your order. Please check your browser storage and try again.",
       );
       setIsSubmitting(false);
       return;
     }
 
     if (isScheduledDelivery) {
-      window.open(
-        order.whatsappUrl,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      window.open(order.whatsappUrl, "_blank", "noopener,noreferrer");
     }
 
     try {
@@ -208,7 +234,13 @@ function Checkout() {
       console.error("Order confirmation email failed:", error);
     }
 
-    updateStoredOrder(order.orderNumber, { emailStatus: order.emailStatus });
+    try {
+      updateStoredOrder(order.orderNumber, {
+        emailStatus: order.emailStatus,
+      });
+    } catch (error) {
+      console.error("Could not update email status:", error);
+    }
 
     navigate(`/order-confirmation/${order.orderNumber}`, {
       state: { order },
@@ -216,6 +248,30 @@ function Checkout() {
 
     clearCart();
   };
+
+  if (loading || error) {
+    return (
+      <section className="checkout-page">
+        <div className="checkout-empty">
+          <p className="checkout-kicker">Checkout</p>
+
+          <h1>
+            {loading ? "Updating your order..." : "Unable to load your order"}
+          </h1>
+
+          {error && (
+            <button
+              type="button"
+              className="luxury-btn checkout-empty-link"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   if (!cartItems.length) {
     return (
@@ -278,7 +334,9 @@ function Checkout() {
 
             <div className="checkout-delivery-card">
               <div>
-                <p className="checkout-delivery-name">{selectedDelivery.label}</p>
+                <p className="checkout-delivery-name">
+                  {selectedDelivery.label}
+                </p>
                 <p className="checkout-delivery-copy">
                   {selectedDelivery.type === "zone-delivery"
                     ? `${deliveryRoute} from ${transportBaseLocation}`
@@ -290,8 +348,8 @@ function Checkout() {
                 {isPayInStore
                   ? "Waived"
                   : selectedDelivery.feePending
-                  ? "Contact us"
-                  : formatPrice(selectedDelivery.fee ?? 0)}
+                    ? "Contact us"
+                    : formatPrice(selectedDelivery.fee ?? 0)}
               </strong>
             </div>
 
@@ -380,7 +438,9 @@ function Checkout() {
               role="radiogroup"
               aria-required="true"
               aria-labelledby="payment-method-heading"
-              aria-describedby={paymentError ? "payment-method-error" : undefined}
+              aria-describedby={
+                paymentError ? "payment-method-error" : undefined
+              }
             >
               {paymentOptions.map((option) => {
                 const Icon = option.icon;
@@ -421,7 +481,11 @@ function Checkout() {
             </div>
 
             {paymentError && (
-              <p id="payment-method-error" className="checkout-inline-error" role="alert">
+              <p
+                id="payment-method-error"
+                className="checkout-inline-error"
+                role="alert"
+              >
                 {paymentError}
               </p>
             )}
@@ -435,7 +499,10 @@ function Checkout() {
             {isSubmitting ? "Confirming your order…" : "Place order"}
           </button>
           {submitError && (
-            <p className="checkout-inline-error checkout-submit-error" role="alert">
+            <p
+              className="checkout-inline-error checkout-submit-error"
+              role="alert"
+            >
               {submitError}
             </p>
           )}
@@ -470,28 +537,37 @@ function Checkout() {
             <span>{formatPrice(cartTotal)}</span>
           </div>
 
-            <div className="summary-line">
+          <div className="summary-line">
             <span>Transportation</span>
             <span>
               {isPayInStore
                 ? "Waived"
                 : selectedDelivery.feePending
-                ? "Contact us"
-                : formatPrice(selectedDelivery.fee ?? 0)}
+                  ? "Contact us"
+                  : formatPrice(selectedDelivery.fee ?? 0)}
             </span>
           </div>
 
           <div className="summary-line total">
-            <span>Total</span>
-            <span>{formatPrice(finalTotal)}</span>
+            <span>
+              {selectedDelivery.feePending && !isPayInStore
+                ? "Estimated total"
+                : "Total"}
+            </span>
+
+            <span>
+              {selectedDelivery.feePending && !isPayInStore
+                ? `${formatPrice(finalTotal)} + delivery`
+                : formatPrice(finalTotal)}
+            </span>
           </div>
 
           <p className="checkout-note">
             {isPayInStore
               ? "Transportation is waived because payment and collection will be completed at the Treasures Shoe World store."
               : selectedDelivery.feePending
-              ? `Your final transportation charge will be confirmed after you contact the team to schedule the route from ${transportBaseLocation}.`
-              : `No taxes are added at this step. Your total reflects the estimated boda-boda transportation from ${transportBaseLocation}.`}
+                ? `Your final transportation charge will be confirmed after you contact the team to schedule the route from ${transportBaseLocation}.`
+                : `No taxes are added at this step. Your total reflects the estimated boda-boda transportation from ${transportBaseLocation}.`}
           </p>
         </aside>
       </div>

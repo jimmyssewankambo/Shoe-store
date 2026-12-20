@@ -1,3 +1,4 @@
+import { useProducts } from "./ProductContext.jsx";
 import { useEffect, useState } from "react";
 import { FavoritesContext } from "./FavoritesContextObject.js";
 
@@ -21,6 +22,7 @@ const normalizeFavorites = (items) => {
 };
 
 export function FavoritesProvider({ children }) {
+  const { products, loading, error } = useProducts();
   const [favoriteItems, setFavoriteItems] = useState(() => {
     if (typeof window === "undefined") {
       return [];
@@ -44,17 +46,45 @@ export function FavoritesProvider({ children }) {
     }
   }, [favoriteItems]);
 
-  const toggleFavorite = (product) => {
-    setFavoriteItems((currentItems) => {
-      const exists = currentItems.some((item) => item.id === product.id);
+useEffect(() => {
+  if (loading || error) return;
 
-      if (exists) {
-        return currentItems.filter((item) => item.id !== product.id);
-      }
+  setFavoriteItems((currentItems) =>
+    currentItems.flatMap((item) => {
+      const currentProduct = products.find(
+        (product) => product.id === item.id
+      );
 
-      return [product, ...currentItems];
-    });
-  };
+      return currentProduct ? [currentProduct] : [];
+    })
+  );
+}, [products, loading, error]);
+
+
+
+const toggleFavorite = (product) => {
+  setFavoriteItems((currentItems) => {
+    const exists = currentItems.some(
+      (item) => item.id === product.id
+    );
+
+    if (exists) {
+      return currentItems.filter(
+        (item) => item.id !== product.id
+      );
+    }
+
+    if (loading || error) return currentItems;
+
+    const currentProduct = products.find(
+      (item) => item.id === product.id
+    );
+
+    if (!currentProduct) return currentItems;
+
+    return [currentProduct, ...currentItems];
+  });
+};
 
   const isFavorite = (productId) =>
     favoriteItems.some((item) => item.id === productId);

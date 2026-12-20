@@ -1,8 +1,18 @@
+import { useProducts } from "./ProductContext.jsx";
 import { useEffect, useState } from "react";
 import { CartContext } from "./CartContextObject.js";
 
 const STORAGE_KEY = "treasures-cart";
-const getDefaultSize = (product) => product.sizes?.[0] ?? null;
+const getDefaultSize = (product) =>
+  product.variants?.find((variant) => variant.stock > 0)?.size ?? null;
+
+const getAvailableStock = (product, selectedSize) => {
+  const variant = product.variants?.find(
+    (variant) => Number(variant.size) === Number(selectedSize)
+  );
+
+  return Math.max(0, Number(variant?.stock) || 0);
+};
 const createItemKey = (productId, selectedSize) =>
   selectedSize ? `${productId}-${selectedSize}` : `${productId}`;
 
@@ -29,6 +39,7 @@ const normalizeCartItems = (items) => {
 };
 
 export function CartProvider({ children }) {
+  const { products, loading, error } = useProducts();
   const [cartItems, setCartItems] = useState(() => {
     if (typeof window === "undefined") {
       return [];
@@ -47,58 +58,165 @@ export function CartProvider({ children }) {
     }
   });
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
-    }
-  }, [cartItems]);
 
-  const addToCart = (product, options = {}) => {
-    const selectedSize = options.selectedSize ?? getDefaultSize(product);
-    const quantityToAdd =
-      Number.isFinite(options.quantity) && options.quantity > 0
-        ? options.quantity
-        : 1;
-    const itemKey = createItemKey(product.id, selectedSize);
+useEffect(() => {
+  if (loading || error) return;
 
-    setCartItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.itemKey === itemKey);
+  setCartItems((currentItems) =>
+    currentItems.flatMap((item) => {
+      const currentProduct = products.find(
+        (product) => product.id === item.id
+      );
 
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.itemKey === itemKey
-            ? { ...item, quantity: item.quantity + quantityToAdd }
-            : item
-        );
+      if (!currentProduct) {
+        return [];
+      }
+
+      const selectedSize = Number(item.selectedSize);
+
+      const availableStock = getAvailableStock(
+        currentProduct,
+        selectedSize
+      );
+
+      if (availableStock <= 0) {
+        return [];
       }
 
       return [
-        ...currentItems,
         {
-          ...product,
-          itemKey,
-          quantity: quantityToAdd,
+          ...item,
+          ...currentProduct,
+          itemKey: createItemKey(
+            currentProduct.id,
+            selectedSize
+          ),
           selectedSize,
+          quantity: Math.min(
+            Math.max(1, Math.floor(item.quantity)),
+            availableStock
+          ),
         },
       ];
-    });
-  };
+    })
+  );
+}, [products, loading, error]);
 
-  const updateQuantity = (itemKey, quantity) => {
-    setCartItems((currentItems) =>
-      currentItems.flatMap((item) => {
-        if (item.itemKey !== itemKey) {
-          return [item];
-        }
 
-        if (quantity <= 0) {
-          return [];
-        }
+const addToCart = (product, options = {}) => {
+  if (loading || error) return;
 
-        return [{ ...item, quantity }];
-      })
+  const currentProduct = products.find(
+    (item) => item.id === product.id
+  );
+
+  if (!currentProduct) return;
+
+  const selectedSize =
+    options.selectedSize ?? getDefaultSize(currentProduct);
+
+  if (selectedSize === null) return;
+
+  const availableStock = getAvailableStock(
+    currentProduct,
+    selectedSize
+  );
+
+  if (availableStock <= 0) return;
+
+  const quantityToAdd =
+    Number.isInteger(options.quantity) && options.quantity > 0
+      ? options.quantity
+      : 1;
+
+  const itemKey = createItemKey(
+    currentProduct.id,
+    selectedSize
+  );
+
+  setCartItems((currentItems) => {
+    const existingItem = currentItems.find(
+      (item) => item.itemKey === itemKey
     );
-  };
+
+    if (existingItem) {
+      return currentItems.map((item) =>
+        item.itemKey === itemKey
+          ? {
+              ...item,
+              ...currentProduct,
+              itemKey,
+              selectedSize,
+              quantity: Math.min(
+                item.quantity + quantityToAdd,
+                availableStock
+              ),
+            }
+          : item
+      );
+    }
+
+    return [
+      ...currentItems,
+      {
+        ...currentProduct,
+        itemKey,
+        quantity: Math.min(quantityToAdd, availableStock),
+        selectedSize,
+      },
+    ];
+  });
+};
+
+
+
+const updateQuantity = (itemKey, quantity) => {
+  if (!Number.isInteger(quantity)) return;
+
+  setCartItems((currentItems) =>
+    currentItems.flatMap((item) => {
+      if (item.itemKey !== itemKey) {
+        return [item];
+      }
+
+      if (quantity <= 0) {
+        return [];
+      }
+
+      if (loading || error) {
+        return [item];
+      }
+
+      const currentProduct = products.find(
+        (product) => product.id === item.id
+      );
+
+      if (!currentProduct) {
+        return [item];
+      }
+
+      const availableStock = getAvailableStock(
+        currentProduct,
+        item.selectedSize
+      );
+
+      if (availableStock <= 0) {
+        return [item];
+      }
+
+      return [
+        {
+          ...item,
+          ...currentProduct,
+          itemKey: item.itemKey,
+          selectedSize: item.selectedSize,
+          quantity: Math.min(quantity, availableStock),
+        },
+      ];
+    })
+  );
+};
+
 
   const removeFromCart = (itemKey) => {
     setCartItems((currentItems) =>

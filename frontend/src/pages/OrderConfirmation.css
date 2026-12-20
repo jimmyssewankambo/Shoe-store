@@ -212,6 +212,21 @@
   background: transparent;
   color: rgba(255,255,255,0.8);
 }
+.confirmation-order-meta > div {
+  min-width: 0;
+}
+
+.confirmation-order-meta strong {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.4;
+}
+.confirmation-item span {
+  display: block;
+  line-height: 1.5;
+}
 
 @media (max-width: 768px) {
   .confirmation-page {

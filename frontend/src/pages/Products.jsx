@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useProducts } from "../context/ProductContext.jsx";
 import { FiHeart, FiSearch } from "react-icons/fi";
 import { FaHeart } from "react-icons/fa6";
 import { Link, useSearchParams } from "react-router-dom";
@@ -10,14 +10,12 @@ import {
   categoryOptions,
   collectionTitleMap,
   formatPrice,
-  products,
   sortOptions,
 } from "../data/products.js";
 import "./Products.css";
 
 function Products() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { products, loading: isLoading, error } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -26,22 +24,8 @@ function Products() {
   const searchQuery = searchParams.get("q") || "";
   const trimmedSearchQuery = searchQuery.trim();
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (!Array.isArray(products)) {
-        setError(
-          "The collection is temporarily unavailable. Please try again in a moment."
-        );
-      }
-
-      setIsLoading(false);
-    }, 700);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const selectedCategory = categoryOptions.some(
-    (option) => option.value === categoryParam
+    (option) => option.value === categoryParam,
   )
     ? categoryParam
     : "all";
@@ -74,7 +58,7 @@ function Products() {
 
   if (selectedCategory !== "all") {
     visibleProducts = visibleProducts.filter(
-      (product) => product.category === selectedCategory
+      (product) => product.category === selectedCategory,
     );
   }
 
@@ -189,7 +173,10 @@ function Products() {
 
         <div className="products-filter-panel">
           <span className="products-toolbar-label">Category</span>
-          <div className="products-filter-chips" aria-label="Filter by category">
+          <div
+            className="products-filter-chips"
+            aria-label="Filter by category"
+          >
             {categoryOptions.map((option) => (
               <button
                 key={option.value}
@@ -209,7 +196,9 @@ function Products() {
           <span className="products-toolbar-label">Sort</span>
           <select
             value={selectedSort}
-            onChange={(event) => updateSearchParams({ sort: event.target.value })}
+            onChange={(event) =>
+              updateSearchParams({ sort: event.target.value })
+            }
           >
             {sortOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -307,7 +296,8 @@ function Products() {
           <p className="products-status-eyebrow">No Matches Found</p>
           <h2>We Couldn’t Find That Perfect Pair</h2>
           <p>
-            Try changing your search, category, or sorting to explore more products.
+            Try changing your search, category, or sorting to explore more
+            products.
           </p>
           <button
             type="button"

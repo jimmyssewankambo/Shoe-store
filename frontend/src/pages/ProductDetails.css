@@ -504,3 +504,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.product-size-chip.out-of-stock {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.product-stock-status {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.product-stock-status.in-stock {
+  color: #287a45;
+}
+
+.product-stock-status.low-stock {
+  color: #b7791f;
+}
+
+.product-stock-status.unavailable {
+  color: #b91c1c;
+}
+
+.product-quantity-stepper button:disabled,
+.product-details-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

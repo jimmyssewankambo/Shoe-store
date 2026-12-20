@@ -1,3 +1,4 @@
+import { useProducts } from "../context/ProductContext.jsx";
 import { FaHeart } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -10,6 +11,7 @@ import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Favorites.css";
 
 function Favorites() {
+  const { loading, error } = useProducts();
   const { addToCart } = useCart();
   const { clearFavorites, favoriteItems, toggleFavorite } = useFavorites();
 
@@ -17,6 +19,35 @@ function Favorites() {
     event.currentTarget.onerror = null;
     event.currentTarget.src = chillImage;
   };
+
+
+if (loading || error) {
+  return (
+    <section className="favorites-page">
+      <div className="favorites-shell">
+        <div className="favorites-empty">
+          <p className="favorites-label">Saved Items</p>
+
+          <h1>
+            {loading
+              ? "Loading your favorites..."
+              : "Unable to load your favorites"}
+          </h1>
+
+          {error && (
+            <button
+              type="button"
+              className="luxury-btn"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
   if (!favoriteItems.length) {
     return (
@@ -121,13 +152,24 @@ function Favorites() {
                   View Product
                 </Link>
 
-                <button
-                  type="button"
-                  className="luxury-btn favorites-add-btn"
-                  onClick={() => addToCart(product)}
-                >
-                  Add to Cart
-                </button>
+              
+<button
+  type="button"
+  className="luxury-btn favorites-add-btn"
+  disabled={
+    !product.variants?.some(
+      (variant) => variant.stock > 0
+    )
+  }
+  onClick={() => addToCart(product)}
+>
+  {product.variants?.some(
+    (variant) => variant.stock > 0
+  )
+    ? "Add to Cart"
+    : "Out of Stock"}
+</button>
+
               </div>
             </article>
           ))}

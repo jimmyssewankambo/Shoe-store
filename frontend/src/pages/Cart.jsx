@@ -1,3 +1,4 @@
+import { useProducts } from "../context/ProductContext.jsx";
 import { Link } from "react-router-dom";
 import { categoryLabelMap, formatPrice, formatSizeLabel } from "../data/products.js";
 import { useCart } from "../context/useCart.js";
@@ -5,6 +6,7 @@ import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Cart.css";
 
 function Cart() {
+  const { loading, error } = useProducts();
   const {
     cartCount,
     cartItems,
@@ -18,6 +20,35 @@ function Cart() {
     event.currentTarget.onerror = null;
     event.currentTarget.src = chillImage;
   };
+
+
+if (loading || error) {
+  return (
+    <section className="cart-page">
+      <div className="cart-shell">
+        <div className="cart-empty">
+          <p className="cart-label">Your Cart</p>
+
+          <h1>
+            {loading
+              ? "Updating your cart..."
+              : "Unable to load your cart"}
+          </h1>
+
+          {error && (
+            <button
+              type="button"
+              className="luxury-btn"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
   if (!cartItems.length) {
     return (
@@ -90,15 +121,24 @@ function Cart() {
                         -
                       </button>
                       <span>{item.quantity}</span>
-                      <button
-                        type="button"
-                        aria-label={`Increase quantity of ${item.name}`}
-                        onClick={() =>
-                          updateQuantity(item.itemKey, item.quantity + 1)
-                        }
-                      >
-                        +
-                      </button>
+                     
+<button
+  type="button"
+  aria-label={`Increase quantity of ${item.name}`}
+  disabled={
+    item.quantity >=
+    (item.variants?.find(
+      (variant) =>
+        Number(variant.size) === Number(item.selectedSize)
+    )?.stock ?? 0)
+  }
+  onClick={() =>
+    updateQuantity(item.itemKey, item.quantity + 1)
+  }
+>
+  +
+</button>
+
                     </div>
 
                     <button

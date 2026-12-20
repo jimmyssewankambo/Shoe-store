@@ -6,19 +6,54 @@ import {
   categoryLabelMap,
   formatPrice,
   formatSizeLabel,
-  getProductById,
-  getRelatedProducts,
   shoppingBenefits,
 } from "../data/products.js";
 import { useCart } from "../context/useCart.js";
 import { useFavorites } from "../context/useFavorites.js";
 import chillImage from "./ShoePhotos/Chill.jpg";
 import "./ProductDetails.css";
+import { useProducts } from "../context/ProductContext.jsx";
 
 function ProductDetails() {
   const { id } = useParams();
-  const productId = Number.parseInt(id ?? "", 10);
-  const product = getProductById(productId);
+  const { products, loading, error } = useProducts();
+
+  const productId = Number(id);
+  const product = products.find((item) => item.id === productId);
+
+  if (loading) {
+    return (
+      <section className="product-details-page" aria-busy="true">
+        <div className="product-details-shell">
+          <div className="product-details-empty">
+            <p className="product-details-label">Treasures</p>
+            <h1>Loading Product...</h1>
+            <p>Preparing your selected shoe.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="product-details-page">
+        <div className="product-details-shell">
+          <div className="product-details-empty" role="alert">
+            <h1>Unable to load product</h1>
+            <p>Please try again in a moment.</p>
+            <button
+              type="button"
+              className="luxury-btn product-details-empty-link"
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (!product) {
     return (
@@ -27,7 +62,9 @@ function ProductDetails() {
           <div className="product-details-empty">
             <p className="product-details-label">Product</p>
             <h1>Product not found</h1>
-            <p>The shoe you selected is not available in the current catalog.</p>
+            <p>
+              The shoe you selected is not available in the current catalog.
+            </p>
             <Link
               to="/products"
               className="luxury-btn product-details-empty-link"
@@ -44,16 +81,23 @@ function ProductDetails() {
 }
 
 function ProductDetailsView({ product }) {
+  const { products } = useProducts();
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [selectedImage, setSelectedImage] = useState(
-    () => product.gallery?.[0] ?? product.image
+    () => product.gallery?.[0] ?? product.image,
   );
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState(
-    () => product.sizes?.[0] ?? null
+    () => product.variants?.find((variant) => variant.stock > 0)?.size ?? null,
+  );
+  const selectedVariant = product.variants?.find(
+    (variant) => variant.size === selectedSize,
   );
 
+  const availableStock = selectedVariant?.stock ?? 0;
+
+  const isOutOfStock = availableStock <= 0;
   useEffect(() => {
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "auto" });
@@ -66,7 +110,11 @@ function ProductDetailsView({ product }) {
   };
 
   const favoriteActive = isFavorite(product.id);
-  const relatedProducts = getRelatedProducts(product, 4);
+  const relatedProducts = products
+    .filter(
+      (item) => item.id !== product.id && item.category === product.category,
+    )
+    .slice(0, 4);
 
   return (
     <section className="product-details-page">
@@ -133,23 +181,54 @@ function ProductDetailsView({ product }) {
             <div className="product-details-section">
               <div className="product-details-section-head">
                 <span>Size (EU)</span>
-                {selectedSize && <p>Selected: {formatSizeLabel(selectedSize)}</p>}
+                {selectedSize && (
+                  <p>Selected: {formatSizeLabel(selectedSize)}</p>
+                )}
               </div>
 
               <div className="product-size-grid">
-                {product.sizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    className={`product-size-chip ${
-                      selectedSize === size ? "active" : ""
-                    }`}
-                    onClick={() => setSelectedSize(size)}
-                  >
-                    {formatSizeLabel(size)}
-                  </button>
-                ))}
+                {product.sizes.map((size) => {
+                  const variant = product.variants?.find(
+                    (item) => item.size === size,
+                  );
+
+                  const outOfStock = !variant || variant.stock <= 0;
+
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={outOfStock}
+                      className={`product-size-chip ${
+                        selectedSize === size ? "active" : ""
+                      } ${outOfStock ? "out-of-stock" : ""}`}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        setSelectedQuantity(1);
+                      }}
+                      title={outOfStock ? "Out of stock" : "Available"}
+                    >
+                      {formatSizeLabel(size)}
+                    </button>
+                  );
+                })}
               </div>
+
+              <p
+                className={`product-stock-status ${
+                  isOutOfStock
+                    ? "unavailable"
+                    : availableStock <= 5
+                      ? "low-stock"
+                      : "in-stock"
+                }`}
+              >
+                {isOutOfStock
+                  ? "Out of stock"
+                  : availableStock <= 5
+                    ? `Only ${availableStock} pairs left!`
+                    : `${availableStock} pairs in stock`}
+              </p>
             </div>
 
             <div className="product-details-section">
@@ -160,20 +239,26 @@ function ProductDetailsView({ product }) {
               <div className="product-quantity-stepper">
                 <button
                   type="button"
+                  disabled={selectedQuantity <= 1 || isOutOfStock}
                   onClick={() =>
                     setSelectedQuantity((currentQuantity) =>
-                      Math.max(1, currentQuantity - 1)
+                      Math.max(1, currentQuantity - 1),
                     )
                   }
                   aria-label="Decrease quantity"
                 >
                   <FiMinus />
                 </button>
-                <span>{selectedQuantity}</span>
+
+                <span>{isOutOfStock ? 0 : selectedQuantity}</span>
+
                 <button
                   type="button"
+                  disabled={isOutOfStock || selectedQuantity >= availableStock}
                   onClick={() =>
-                    setSelectedQuantity((currentQuantity) => currentQuantity + 1)
+                    setSelectedQuantity((currentQuantity) =>
+                      Math.min(currentQuantity + 1, availableStock),
+                    )
                   }
                   aria-label="Increase quantity"
                 >
@@ -182,35 +267,19 @@ function ProductDetailsView({ product }) {
               </div>
             </div>
 
-            <div className="product-details-cta-row">
-              <button
-                type="button"
-                className="luxury-btn product-details-action"
-                onClick={() =>
-                  addToCart(product, {
-                    quantity: selectedQuantity,
-                    selectedSize,
-                  })
-                }
-              >
-                Add to Cart
-              </button>
-
-              <button
-                type="button"
-                className={`favorite-toggle product-details-favorite ${
-                  favoriteActive ? "is-active" : ""
-                }`}
-                onClick={() => toggleFavorite(product)}
-                aria-label={
-                  favoriteActive
-                    ? `Remove ${product.name} from favorites`
-                    : `Save ${product.name} to favorites`
-                }
-              >
-                {favoriteActive ? <FaHeart /> : <FiHeart />}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="luxury-btn product-details-action"
+              disabled={isOutOfStock || selectedQuantity > availableStock}
+              onClick={() =>
+                addToCart(product, {
+                  quantity: selectedQuantity,
+                  selectedSize,
+                })
+              }
+            >
+              {isOutOfStock ? "Out of Stock" : "Add to Cart"}
+            </button>
 
             <p className="product-details-microcopy">{product.microcopy}</p>
 
@@ -298,3 +367,5 @@ function ProductDetailsView({ product }) {
 }
 
 export default ProductDetails;
+
+/* Inventory availability */
