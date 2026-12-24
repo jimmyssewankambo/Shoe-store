@@ -1,3 +1,4 @@
+import { useDelivery } from "../context/DeliveryContext.jsx";
 import { useProducts } from "../context/ProductContext.jsx";
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -9,10 +10,8 @@ import {
 import {
   defaultDeliveryMethod,
   deliveryMethods,
-  deliveryZones,
   formatDeliveryRoute,
   getDeliveryMethodById,
-  getTownSelection,
   transportBaseLocation,
 } from "../data/transportOptions.js";
 import { useCart } from "../context/useCart.js";
@@ -20,7 +19,20 @@ import chillImage from "./ShoePhotos/Chill.jpg";
 import "./Transportation.css";
 
 function Transportation() {
-  const { loading, error } = useProducts();
+  const {
+    loading: productsLoading,
+    error: productsError,
+  } = useProducts();
+
+  const {
+    deliveryZones,
+    getTownSelection,
+    loading: deliveryLoading,
+    error: deliveryError,
+  } = useDelivery();
+
+  const loading = productsLoading || deliveryLoading;
+  const error = productsError || deliveryError;
   const location = useLocation();
   const navigate = useNavigate();
   const { cartCount, cartItems, cartTotal } = useCart();

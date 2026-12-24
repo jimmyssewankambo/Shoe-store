@@ -105,14 +105,6 @@ const maxDiscount = products.reduce((highest, product) => {
 
   <p className="category-sub">{cat.subtitle}</p>
 
-  {!loading && !error && (
-    <p className="category-count">
-      {getCategoryCount(cat.category)}{" "}
-      {getCategoryCount(cat.category) === 1
-        ? "product"
-        : "products"}
-    </p>
-  )}
 
   <span className="glass-btn">Shop Now</span>
 </div>

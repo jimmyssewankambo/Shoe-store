@@ -296,10 +296,3 @@
     background: rgba(255, 255, 255, 0.02);
   }
 }
-.category-count {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.8);
-  margin: 4px 0 14px;
-}
