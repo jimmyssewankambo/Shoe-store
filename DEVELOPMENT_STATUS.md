@@ -15,7 +15,7 @@ Frontend baseline: `6270f87851528f132daf962a1639bc3afd21f80b`. The latest fronte
 
 ## Resume here
 
-1. Capture and review the hosted application schema as a baseline migration, including checkout rate-limiting routines, grants and RLS. Local Supabase configuration is initialized and the project is linked locally. Schema preservation is pending a read-only export using an existing database login.
+1. Validate the captured baseline on a fresh local Supabase instance and compare effective grants and RLS with the hosted project. The baseline represents objects already present on the hosted project. Reconcile migration history before any future hosted deployment.
 2. Compare the baseline to the frontend data services. Checkout and tracking still use browser-local order storage. Verify the hosted checkout contract before integrating server-side order persistence, inventory updates and rate limiting.
 3. Resolve the nine lint errors and then test browsing, cart, delivery selection, checkout and tracking against a local or staging environment.
 4. Review bundle size before the next deployment.
@@ -32,3 +32,9 @@ Frontend baseline: `6270f87851528f132daf962a1639bc3afd21f80b`. The latest fronte
 - `ProductDetails.jsx` has two unused values: `toggleFavorite` and `favoriteActive`.
 
 For local frontend development, use `frontend/.env.example` as the template for `frontend/.env.local`. Keep database credentials outside frontend environment files.
+
+## Database baseline
+
+`supabase/migrations/20261224000000_application_schema_baseline.sql` captures the hosted `public` schema using PostgreSQL 17.12 `pg_dump` in schema-only mode. It contains nine tables, three functions including checkout rate limiting and order creation, plus RLS policies, grants, indexes and constraints. The export used an approved temporary Supabase CLI login and included no table rows or role passwords.
+
+The baseline targets a fresh Supabase environment. It uses the existing `public` schema when present, resets inherited client grants on restricted objects before replaying captured grants, and records platform-managed `supabase_admin` defaults as comments. Object ownership follows the migration runner. Restore and effective-permission verification remain pending.
